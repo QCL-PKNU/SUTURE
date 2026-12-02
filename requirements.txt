@@ -1,0 +1,8 @@
+# Python 3.12. qiskit and qiskit-aer are pinned because the channel tables come from
+# their density-matrix simulation of the transpiled transition circuits.
+qiskit==1.2.4
+qiskit-aer==0.15.1
+numpy>=2.2
+pandas>=2.2
+scipy>=1.14
+matplotlib>=3.9

@@ -1,0 +1,280 @@
+== sha256 before
+cf67b609a9c334b2b60d18dec2e1230acfd3531e3a8da9e0ebfd8de0985cd68b  ../../src/trajlib.py
+15e28266645a947113870d443d3e44fa15654013ed197aaea92bcbbe4ab1a23f  ../../src/chanbuild.py
+
+######## t01_theta_blind
+modes tested: ['bma', 'bmaq', 'bms', 'em', 'emmap', 'emq', 'hbma', 'ml', 'pin']
+st_decode reads inst.: ['active', 'code_a', 'code_b', 'codes']
+live_mask reads inst.: ['code_a', 'code_b', 'codes']
+Dem.__init__ reads inst.: ['T', 'hdi', 'pat_a']
+Instance.codes reads self.: ['active', 'pow2']
+mle_pi source mentions theta/cost: False
+  st_decode: 'theta' in code text: False; 'cost' : False; 'meta': False
+  live_mask: 'theta' in code text: False; 'cost' : False; 'meta': False
+  Dem.__init__: 'theta' in code text: False; 'cost' : False; 'meta': False
+  mle_pi: 'theta' in code text: False; 'cost' : False; 'meta': False
+  Instance.codes: 'theta' in code text: False; 'cost' : False; 'meta': False
+  apply_readout: 'theta' in code text: False; 'cost' : False; 'meta': False
+gcp_v8 lam=1.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_v8 lam=4.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_v8 lam=16.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_p12_s0 lam=1.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_p12_s0 lam=4.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_p12_s0 lam=16.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_p24_s0 lam=1.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_p24_s0 lam=4.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+gcp_p24_s0 lam=16.0: identical Z/info/state for ref vs random-theta vs poisoned inst; meta keys read by Dem+st_decode: []
+comparisons passed: 19008
+run_chain replay st_pin: register trajectory identical under random theta: True
+run_chain replay st_ml: register trajectory identical under random theta: True
+run_chain replay st_em: register trajectory identical under random theta: True
+run_chain replay st_emq: register trajectory identical under random theta: True
+run_chain replay st_emmap: register trajectory identical under random theta: True
+run_chain replay st_bma: register trajectory identical under random theta: True
+run_chain replay st_bmaq: register trajectory identical under random theta: True
+run_chain replay st_bms: register trajectory identical under random theta: True
+run_chain replay st_hbma: register trajectory identical under random theta: True
+ALL THETA-BLINDNESS TESTS PASSED
+exit=0
+
+######## t02_junk_endpoints
+arm | decoder input == genuine Y (segments) | agreement(fed, genuine) | endpoints recomputed from genuine Y match | register trajectory unchanged when the DEVICE output is bit-flipped / zeroed
+st_ml              |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=0.000 hit=True innov=True ; with zeroed device: hit=False n_feas=0
+st_bma             |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=1.000 hit=True innov=True ; with zeroed device: hit=False n_feas=0
+st_hbma            |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=1.000 hit=True innov=True ; with zeroed device: hit=False n_feas=0
+st_emq             |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=0.531 hit=True innov=True ; with zeroed device: hit=False n_feas=0
+suture_c           |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+suture_g           |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=0.000 hit=True innov=True ; with zeroed device: hit=False n_feas=0
+purify_last        |  48/ 48 | 1.000 | True | flip:False zero:False | surv=True on_path_final=0.000 hit=True innov=True ; with zeroed device: hit=False n_feas=0
+junk_st_ml         |   0/ 48 | 0.500 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_pin        |   0/ 48 | 0.499 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_em         |   0/ 48 | 0.500 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_emq        |   0/ 48 | 0.504 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_bma        |   0/ 48 | 0.500 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_bmaq       |   0/ 48 | 0.504 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_bms        |   0/ 48 | 0.499 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_st_hbma       |   0/ 48 | 0.500 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_suture_c      |   0/ 48 | 0.504 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+junk_suture_g      |   0/ 48 | 0.501 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=True innov=False ; with zeroed device: hit=False n_feas=0
+junk_purify_last   |   0/ 48 | 0.500 | True | flip:True zero:True | surv=True on_path_final=0.000 hit=False innov=False ; with zeroed device: hit=False n_feas=0
+twin: device calls 0 decoder calls 0 hit_opt_seen False best_seen nan n_feasible_meas 0
+st_bma: on_path recomputed from post-resampling snapshots matches: True; scored register == next seed register: True; final==last snap: True
+purify: on_path recomputed from post-resampling snapshots matches: True; scored register == next seed register: True; final==last snap: True
+suture_g: on_path recomputed from post-resampling snapshots matches: True; scored register == next seed register: True; final==last snap: True
+junk_st_bma: on_path recomputed from post-resampling snapshots matches: True; scored register == next seed register: True; final==last snap: True
+DONE
+exit=0
+
+######## t02b_echo
+
+gcp_v8 det chain, lam=1.0, S=64, 24 seeds: mean[hit_opt_seen] / mean[hit_opt_innov] / median on_path_final
+   st_bma         seen=1.00 innov=1.00 on_path=1.00
+   st_hold        seen=0.00 innov=0.00 on_path=0.00
+   coin           seen=0.83 innov=0.42 on_path=0.00
+   twin_dev       seen=1.00 innov=1.00 on_path=1.00
+   junk_st_bma    seen=0.62 innov=0.21 on_path=0.00
+   junk_suture_c  seen=1.00 innov=0.62 on_path=0.00
+   junk_suture_g  seen=1.00 innov=1.00 on_path=0.00
+   suture_g       seen=1.00 innov=1.00 on_path=0.30
+   purify         seen=1.00 innov=1.00 on_path=0.76
+
+gcp_v8 det chain, lam=4.0, S=64, 24 seeds: mean[hit_opt_seen] / mean[hit_opt_innov] / median on_path_final
+   st_bma         seen=1.00 innov=1.00 on_path=1.00
+   st_hold        seen=0.00 innov=0.00 on_path=0.00
+   coin           seen=0.83 innov=0.46 on_path=0.00
+   twin_dev       seen=1.00 innov=1.00 on_path=1.00
+   junk_st_bma    seen=0.79 innov=0.33 on_path=0.00
+   junk_suture_c  seen=0.96 innov=0.54 on_path=0.00
+   junk_suture_g  seen=1.00 innov=1.00 on_path=0.00
+   suture_g       seen=1.00 innov=1.00 on_path=0.00
+   purify         seen=0.92 innov=0.92 on_path=0.00
+
+gcp_p12_s0 det chain, lam=1.0, S=64, 24 seeds: mean[hit_opt_seen] / mean[hit_opt_innov] / median on_path_final
+   st_bma         seen=1.00 innov=1.00 on_path=1.00
+   st_hold        seen=0.00 innov=0.00 on_path=0.00
+   coin           seen=0.00 innov=0.00 on_path=0.00
+   twin_dev       seen=1.00 innov=1.00 on_path=1.00
+   junk_st_bma    seen=0.00 innov=0.00 on_path=0.00
+   junk_suture_c  seen=0.04 innov=0.00 on_path=0.00
+   junk_suture_g  seen=1.00 innov=0.08 on_path=0.00
+   suture_g       seen=0.96 innov=0.54 on_path=0.00
+   purify         seen=1.00 innov=1.00 on_path=0.52
+
+gcp_p12_s0 det chain, lam=4.0, S=64, 24 seeds: mean[hit_opt_seen] / mean[hit_opt_innov] / median on_path_final
+   st_bma         seen=1.00 innov=1.00 on_path=1.00
+   st_hold        seen=0.00 innov=0.00 on_path=0.00
+   coin           seen=0.00 innov=0.00 on_path=0.00
+   twin_dev       seen=1.00 innov=1.00 on_path=1.00
+   junk_st_bma    seen=0.04 innov=0.04 on_path=0.00
+   junk_suture_c  seen=0.00 innov=0.00 on_path=0.00
+   junk_suture_g  seen=0.96 innov=0.04 on_path=0.00
+   suture_g       seen=1.00 innov=0.54 on_path=0.00
+   purify         seen=0.50 innov=0.50 on_path=0.00
+planted optimum seed, theta=0, st_hold (no decoding, no trained firing), lam=1.0: hit_opt_seen=1.00 hit_opt_innov=0.04
+planted optimum seed, theta=0, st_hold (no decoding, no trained firing), lam=4.0: hit_opt_seen=1.00 hit_opt_innov=0.79
+planted optimum seed, theta=0, st_hold (no decoding, no trained firing), lam=8.0: hit_opt_seen=1.00 hit_opt_innov=0.75
+exit=0
+
+######## t03a_chanbuild_order
+hdi=(0, 1): lam=0 channel == [x -> x w.p. cos^2, x^1_A w.p. sin^2 iff x_A in {a, abar}; identity otherwise] for all 4 inputs x 5 angles; running worst |dev| = 2.78e-16  (2.1s)
+hdi=(1, 0): lam=0 channel == [x -> x w.p. cos^2, x^1_A w.p. sin^2 iff x_A in {a, abar}; identity otherwise] for all 4 inputs x 5 angles; running worst |dev| = 2.78e-16  (0.1s)
+hdi=(0, 1, 1, 0): lam=0 channel == [x -> x w.p. cos^2, x^1_A w.p. sin^2 iff x_A in {a, abar}; identity otherwise] for all 16 inputs x 5 angles; running worst |dev| = 2.78e-16  (0.4s)
+hdi=(0, 0, 1, 1): lam=0 channel == [x -> x w.p. cos^2, x^1_A w.p. sin^2 iff x_A in {a, abar}; identity otherwise] for all 16 inputs x 5 angles; running worst |dev| = 2.78e-16  (0.4s)
+hdi=(1, 0, 0, 0): lam=0 channel == [x -> x w.p. cos^2, x^1_A w.p. sin^2 iff x_A in {a, abar}; identity otherwise] for all 16 inputs x 5 angles; running worst |dev| = 2.78e-16  (0.4s)
+hdi=(0, 1, 1, 0, 1, 0): lam=0 channel == [x -> x w.p. cos^2, x^1_A w.p. sin^2 iff x_A in {a, abar}; identity otherwise] for all 64 inputs x 5 angles; running worst |dev| = 1.04e-15  (5.8s)
+hdi=(0, 1) theta=0.000 lam=4.0 input=(1, 0): max|build_channel - Aer probabilities| = 4.44e-16; peak code 1 (expected 1), p_peak=0.8461
+hdi=(0, 1) theta=0.000 lam=4.0 input=(0, 1): max|build_channel - Aer probabilities| = 5.55e-16; peak code 2 (expected 2), p_peak=0.8461
+hdi=(0, 1) theta=1.571 lam=4.0 input=(1, 0): max|build_channel - Aer probabilities| = 4.44e-16; peak code 2 (expected 2), p_peak=0.8461
+hdi=(0, 1) theta=1.571 lam=4.0 input=(0, 1): max|build_channel - Aer probabilities| = 6.66e-16; peak code 1 (expected 1), p_peak=0.8461
+hdi=(0, 1, 1, 0) theta=0.000 lam=2.0 input=(1, 0, 0, 1): max|build_channel - Aer probabilities| = 4.33e-15; peak code 9 (expected 9), p_peak=0.5359
+hdi=(0, 1, 1, 0) theta=0.000 lam=2.0 input=(0, 1, 1, 0): max|build_channel - Aer probabilities| = 4.55e-15; peak code 6 (expected 6), p_peak=0.5359
+hdi=(0, 1, 1, 0) theta=1.571 lam=2.0 input=(1, 0, 0, 1): max|build_channel - Aer probabilities| = 4.22e-15; peak code 6 (expected 6), p_peak=0.5242
+hdi=(0, 1, 1, 0) theta=1.571 lam=2.0 input=(0, 1, 1, 0): max|build_channel - Aer probabilities| = 4.22e-15; peak code 9 (expected 9), p_peak=0.5242
+OK
+exit=0
+
+######## t03b_indexing
+soft det thetas: [0.         1.57079633]  explicit example t=1: chain (0, 0, 2) A [0 2] u_A [-1  1] hdi (0, 1) pat_a [1 0] code_a 1 code_b 2
+  Dem(lam=4).stay[1][code_a]: [0.0806 0.7836 0.0567 0.0791]  fire[1][code_a]: [0.0804 0.0567 0.7836 0.0793]
+  Dem(lam=4).stay[1][code_b]: [0.0796 0.0567 0.7836 0.0801]  fire[1][code_b]: [0.0798 0.7836 0.0567 0.0798]
+[soft det] gcp_v8: lams=[1.0, 4.0, 16.0] pattern/code checks OK for all T=32; max|Dem - brute-force readout of theta=0/pi/2 tables| = 2.2e-16; noisy_step histograms: 384 cells, worst z-score = 3.42 (N=200000 per input)
+[soft paper angles] gcp_v8: lams=[1.0, 8.0] pattern/code checks OK for all T=32; max|Dem - brute-force readout of theta=0/pi/2 tables| = 1.1e-16; noisy_step histograms: 256 cells, worst z-score = 3.09 (N=200000 per input)
+kv_v3e2_c0 dp: {'end_cost': 22.0, 'best_cost': 21.0, 'reachable': 5, 'n_fire': 2} active sizes [4, 6]
+built 0 (hdi,theta) tables into verify/code_audit/channels_kv_test.pkl in 0s
+ explicit KV example t=4: A=[ 0  1  3  4 12 13] u_A=[ 1 -1 -1  1 -1  1] hdi=(1, 0, 0, 1, 0, 1) pat_a=[0 1 1 0 1 0] code_a=22 code_b=41
+   argmax stay[code_a], fire[code_a], stay[code_b], fire[code_b] = 22 41 41 22  peak probs 0.462 0.453
+[kv dp-det, |A| 4/6] kv_v3e2_c0: lams=[1.0, 2.0] pattern/code checks OK for all T=30; max|Dem - brute-force readout of theta=0/pi/2 tables| = 2.2e-16; noisy_step histograms: 7168 cells, worst z-score = 4.51 (N=100000 per input)
+[kv paper angles] kv_v3e2_c0: lams=[1.0] pattern/code checks OK for all T=30; max|Dem - brute-force readout of theta=0/pi/2 tables| = 2.2e-16; noisy_step histograms: 3584 cells, worst z-score = 3.72 (N=100000 per input)
+worst z over everything: 4.512980876327348
+exit=0
+
+######## t03c_kv_hist_detail
+lam=1.0: cells with expected count>=20: n=532, max|z|=3.48; cells <20: n=12, max|z|=3.41; chi2=484.1 dof=516 p=0.840; TV(hist, Dem table)=0.0034 vs TV(hist, bit-reversed table) >= 0.072
+lam=2.0: cells with expected count>=20: n=544, max|z|=3.14; cells <20: n=0, max|z|=0.00; chi2=488.6 dof=528 p=0.890; TV(hist, Dem table)=0.0042 vs TV(hist, bit-reversed table) >= 0.095
+exit=0
+
+######## t03d_bundle_T
+max |trajlib device table - bundle T| over 4864 (instance, lam, segment, input) cells: 2.22e-16
+det chain lam=1.0: max |device table (+readout) - the DEM table of the true class| = 0.0e+00  (0 => decoder model exact)
+det chain lam=8.0: max |device table (+readout) - the DEM table of the true class| = 0.0e+00  (0 => decoder model exact)
+gcp_p12_s0 deterministic path: live&fire=8 live&stay=28 non-live=12 of T=48; last firing segment index = 23
+exit=0
+
+######## t04_readout
+max |apply_readout - brute force| over m=1..5, 6 p_ro values (300 random p for m=3): 3.3306690738754696e-16
+m=3 response matrix max dev: 8.673617379884035e-19  p_ro=0.5 -> uniform: True
+MC check m=3: max z = 1.1357061897727694
+p_ro=0 returns independent copy: True | p_ro_of(16)= 0.16 p_ro_of(80)= 0.5
+exit=0
+
+######## t05_mle
+600 random cases: max (grid loglik - mle_pi loglik) = 2.55e-11; max |pi_grid - pi_mle| (non-flat) = 4.02e-07; outcomes {'interior': 222, 'at0': 194, 'at1': 184}
+flat likelihood (l0 == l1): 0.0  <- tie resolved to pi=0 ('stay')
+single shot l1>l0: 1.0  single shot l1<l0: 0.0
+two opposite certain shots: 0.5
+empty input: 0.0
+both zero in one shot (raw zeros): 0.0
+raw zeros, opposite: 0.5
+max |mle(l0,l1) + mle(l1,l0) - 1| = 1.1102230246251565e-16
+exit=0
+
+######## t06_hbma
+lam=2.0: update formula reproduced from (previous counts, segment-t data) at every segment; causality under future scrambling: True; final counts [H0,H1,H2] = [27.77  7.86  0.36]; segments with ideal fire: 8/48
+lam=8.0: update formula reproduced from (previous counts, segment-t data) at every segment; causality under future scrambling: True; final counts [H0,H1,H2] = [27.16  7.63  1.21]; segments with ideal fire: 8/48
+two identical-seed st_hbma chains give identical registers (no state carried across chains): True
+junk-fed hbma final counts [H0,H1,H2]: [2.000e-02 0.000e+00 4.798e+01]
+other modes leave the state dict empty: True
+exit=0
+
+######## t07_live_rule
+kv_v3e2_c0: live rule == definition on 12 random feasible states x T=30 (90 live cases); fire/stay moves, feasibility, sin^2 rate (0.5436 vs 0.5445), ideal_path OK
+kv_v3e2_c1: live rule == definition on 12 random feasible states x T=30 (85 live cases); fire/stay moves, feasibility, sin^2 rate (0.5440 vs 0.5445), ideal_path OK
+kv_v3e2_c2: live rule == definition on 12 random feasible states x T=30 (95 live cases); fire/stay moves, feasibility, sin^2 rate (0.5431 vs 0.5445), ideal_path OK
+kv_v4e3_c0: live rule == definition on 108 random feasible states x T=60 (1560 live cases); fire/stay moves, feasibility, sin^2 rate (0.5444 vs 0.5445), ideal_path OK
+kv_v4e3_c2: live rule == definition on 108 random feasible states x T=60 (990 live cases); fire/stay moves, feasibility, sin^2 rate (0.5460 vs 0.5445), ideal_path OK
+kv_v4e3_c3: live rule == definition on 108 random feasible states x T=60 (895 live cases); fire/stay moves, feasibility, sin^2 rate (0.5458 vs 0.5445), ideal_path OK
+kv_v4e3_c4: live rule == definition on 108 random feasible states x T=60 (1025 live cases); fire/stay moves, feasibility, sin^2 rate (0.5458 vs 0.5445), ideal_path OK
+kv_v4e3_c6: live rule == definition on 108 random feasible states x T=60 (1385 live cases); fire/stay moves, feasibility, sin^2 rate (0.5436 vs 0.5445), ideal_path OK
+kv_v4e4_c5: live rule == definition on 84 random feasible states x T=60 (775 live cases); fire/stay moves, feasibility, sin^2 rate (0.5461 vs 0.5445), ideal_path OK
+kv_v4e4_c7: live rule == definition on 84 random feasible states x T=60 (755 live cases); fire/stay moves, feasibility, sin^2 rate (0.5433 vs 0.5445), ideal_path OK
+kv_v4e4_c10: live rule == definition on 84 random feasible states x T=60 (725 live cases); fire/stay moves, feasibility, sin^2 rate (0.5449 vs 0.5445), ideal_path OK
+kv_v5e4_c0: live rule == definition on 400 random feasible states x T=100 (10230 live cases); fire/stay moves, feasibility, sin^2 rate (0.5443 vs 0.5445), ideal_path OK
+kv_v5e4_c3: live rule == definition on 400 random feasible states x T=100 (6710 live cases); fire/stay moves, feasibility, sin^2 rate (0.5439 vs 0.5445), ideal_path OK
+kv_v5e4_c5: live rule == definition on 400 random feasible states x T=100 (7375 live cases); fire/stay moves, feasibility, sin^2 rate (0.5425 vs 0.5445), ideal_path OK
+kv_v5e4_c6: live rule == definition on 400 random feasible states x T=100 (7270 live cases); fire/stay moves, feasibility, sin^2 rate (0.5441 vs 0.5445), ideal_path OK
+kv_v5e4_c8: live rule == definition on 400 random feasible states x T=100 (5575 live cases); fire/stay moves, feasibility, sin^2 rate (0.5447 vs 0.5445), ideal_path OK
+kv_v3e2_c0: train_dp end_cost=22.0 == BFS min 22.0 (reachable 5 == 5); path of returned theta ends at cost 22.0; best_cost=21.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v3e2_c1: train_dp end_cost=5.0 == BFS min 5.0 (reachable 5 == 5); path of returned theta ends at cost 5.0; best_cost=5.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v3e2_c2: train_dp end_cost=8.0 == BFS min 8.0 (reachable 5 == 5); path of returned theta ends at cost 8.0; best_cost=8.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e3_c0: train_dp end_cost=36.0 == BFS min 36.0 (reachable 1 == 1); path of returned theta ends at cost 36.0; best_cost=12.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e3_c2: train_dp end_cost=34.0 == BFS min 34.0 (reachable 4 == 4); path of returned theta ends at cost 34.0; best_cost=7.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e3_c3: train_dp end_cost=23.0 == BFS min 23.0 (reachable 4 == 4); path of returned theta ends at cost 23.0; best_cost=7.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e3_c4: train_dp end_cost=42.0 == BFS min 42.0 (reachable 8 == 8); path of returned theta ends at cost 42.0; best_cost=22.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e3_c6: train_dp end_cost=16.0 == BFS min 16.0 (reachable 15 == 15); path of returned theta ends at cost 16.0; best_cost=13.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e4_c5: train_dp end_cost=25.0 == BFS min 25.0 (reachable 9 == 9); path of returned theta ends at cost 25.0; best_cost=19.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e4_c7: train_dp end_cost=25.0 == BFS min 25.0 (reachable 9 == 9); path of returned theta ends at cost 25.0; best_cost=3.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v4e4_c10: train_dp end_cost=24.0 == BFS min 24.0 (reachable 9 == 9); path of returned theta ends at cost 24.0; best_cost=17.0; truncated T=12 brute force over 4096 patterns == dp: True  -> OK
+kv_v3e2_c0: coverage_chain T=3 coverage=5 (|F|=12, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v3e2_c1: coverage_chain T=3 coverage=5 (|F|=12, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v3e2_c2: coverage_chain T=3 coverage=5 (|F|=12, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e3_c0: coverage_chain T=0 coverage=1 (|F|=108, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e3_c2: coverage_chain T=3 coverage=4 (|F|=108, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e3_c3: coverage_chain T=3 coverage=4 (|F|=108, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e3_c4: coverage_chain T=5 coverage=8 (|F|=108, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e3_c6: coverage_chain T=6 coverage=15 (|F|=108, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e4_c5: coverage_chain T=8 coverage=9 (|F|=84, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e4_c7: coverage_chain T=8 coverage=9 (|F|=84, reachable subset of F: True) == independent implementation: True; theta all zero: True
+kv_v4e4_c10: coverage_chain T=8 coverage=9 (|F|=84, reachable subset of F: True) == independent implementation: True; theta all zero: True
+checked 248600 state-segment pairs
+exit=0
+
+######## t07b_other_families
+hard lams: [0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]  #hard: 4  #fam: 27
+soft: 16 instances; C u = 0, seed feasible, live rule == definition along a random walk (1103 live steps), stated optimum cost: ALL OK
+hard: 4 instances; C u = 0, seed feasible, live rule == definition along a random walk (3 live steps), stated optimum cost: [('hardL_v8', True, True, True, 'x_star len 8 != n 54'), ('hardL_v10', True, True, True, 'x_star len 10 != n 66'), ('hardL_v12', True, True, True, 'x_star len 12 != n 78'), ('hardL_v14', True, True, True, 'x_star len 14 != n 90')]
+fam: 27 instances; C u = 0, seed feasible, live rule == definition along a random walk (608 live steps), stated optimum cost: ALL OK
+soft: train_soft_deterministic's reported conflicts == cost of the ideal-path end state == 0 for all 16 instances; end colouring equals the target colouring
+exit=0
+
+######## t07c_hard_cost
+hardL_v8 n 54 T 16 |A| sizes [6, 8] x_star feasible: True cost(x_star) == e_star: True | share of segments live at the seed: 0.00
+hardL_v10 n 66 T 20 |A| sizes [6, 8] x_star feasible: True cost(x_star) == e_star: True | share of segments live at the seed: 0.00
+hardL_v12 n 78 T 24 |A| sizes [6, 8] x_star feasible: True cost(x_star) == e_star: True | share of segments live at the seed: 0.04
+hardL_v14 n 90 T 28 |A| sizes [6, 8] x_star feasible: True cost(x_star) == e_star: True | share of segments live at the seed: 0.07
+exit=0
+
+######## t08b_reproduce_rows
+results/e7_soft_det_confirm_keep.csv: 104/104 re-run rows bit-identical to the stored CSV (salt='', resample=keep)
+   crc32 seed collisions among 14976 rows: 0
+results/e7_soft_det_confirm_multi.csv: 104/104 re-run rows bit-identical to the stored CSV (salt='', resample=multinomial)
+   crc32 seed collisions among 14976 rows: 0
+exit=0
+
+######## t09_minor_bugs
+uninformative DEM (max |stay-fire| = 5.6e-17); fraction of live shots fired per mode:
+   bma   : 0.000
+   bmaq  : 0.000
+   bms   : 1.000
+   em    : 0.000
+   emmap : 0.000
+   emq   : 0.000
+   hbma  : 0.000
+   ml    : 0.503
+   pin   : 0.492
+coverage_chain(kv_v4e3_c0): T = 0 vecs shape (0,)
+   run_chain on a T=0 chain raises: IndexError index -1 is out of bounds for axis 0 with size 0
+hbma with state=None raises: AttributeError 'NoneType' object has no attribute 'setdefault'
+unknown arm 'st_typo' silently ran as: survived (treated as a history-free arm -> decode_synd)
+exit=0
+
+######## t10_dem_empirical
+DemEmpirical reads inst.: ['T', 'hdi', 'pat_a']
+lam=1.0 ro_asym=0.0: tables identical under poisoned/random theta: True; meta keys read: []; max|empirical(4e5) - model Dem| = 0.0007 (expected ~0); max|empirical DEM - device histogram| = 0.0006
+lam=1.0 ro_asym=0.5: tables identical under poisoned/random theta: True; meta keys read: []; max|empirical(4e5) - model Dem| = 0.0056 (model Dem is mis-specified here by design); max|empirical DEM - device histogram| = 0.0008
+lam=8.0 ro_asym=0.0: tables identical under poisoned/random theta: True; meta keys read: []; max|empirical(4e5) - model Dem| = 0.0014 (expected ~0); max|empirical DEM - device histogram| = 0.0018
+lam=8.0 ro_asym=0.5: tables identical under poisoned/random theta: True; meta keys read: []; max|empirical(4e5) - model Dem| = 0.0422 (model Dem is mis-specified here by design); max|empirical DEM - device histogram| = 0.0011
+junk_st_hbma + DemEmpirical + ro_asym: register unchanged when device output is inverted: True
+exit=0
+== sha256 after
+cf67b609a9c334b2b60d18dec2e1230acfd3531e3a8da9e0ebfd8de0985cd68b  ../../src/trajlib.py
+15e28266645a947113870d443d3e44fa15654013ed197aaea92bcbbe4ab1a23f  ../../src/chanbuild.py

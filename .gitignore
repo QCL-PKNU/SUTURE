@@ -1,0 +1,17 @@
+# local environments
+.venv/
+.cenv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# run logs
+logs/
+
+# Large or regenerable binaries. Trace pickles (356 MB) and channel tables are rewritten by
+# experiments/run_grid.py and experiments/build_channels.py; results/dose_response.pkl by
+# experiments/dose_response.py. See README.md.
+*.pkl
+
+# output of the README quick check
+results/quick.csv

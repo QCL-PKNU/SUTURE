@@ -1,0 +1,275 @@
+[
+ {
+  "claims": [
+   {
+    "claim": "(1) Soft-edge ladder (scale_bundle.pkl): with the shipped angles the exact noise-free chain ends with expected conflicts close to |E|/3 at 72, 96 and 120 qubits (about 16.1, 21.4, 26.8 for the s0 graphs).",
+    "verdict": "confirmed",
+    "evidence": "Own code (verify/rederive/claim1.py), no trajlib. Because each transition touches one vertex's one-hot block, vertices evolve independently; I propagated the exact 3-colour marginal per vertex and summed P_u.P_w over edges, then cross-checked with a separate 20000-shot Monte Carlo of the same chain. Exact (MC) values: gcp_p24_s0 16.061 (16.061), |E|/3=16.000; gcp_p32_s0 21.363 (21.390), |E|/3=21.333; gcp_p40_s0 26.763 (26.794), |E|/3=26.667. The s1/s2 graphs give 16.158/16.028, 21.448/21.336, 26.800/26.707. Largest relative gap to |E|/3 over the nine 72-120q instances is 1.0%. Seed colouring is all-zero (conflicts = |E| = 48/64/80), and sin^2(theta) has median 0.500 with 86-96% of transitions inside [0.45,0.55]. Angle convention checked against the shipped lam=0.5 channel matrices: the 01<->10 entry equals sin^2(theta) within 0.019 over all instances and transitions (claim1b.py). Could not check against a lam=0 channel, since the bundle ships none (lowest is lam=0.5). Context only: published scale_gcp.csv purify medians at lam=0.5 are 16.17, 21.87, 26.32."
+   },
+   {
+    "claim": "(2) KV suite (bench10_bundle.pkl, paper_kv): the set reachable from seed_bits has only 1-15 states for every pack, is a single state for kv_v4e3_c0 and four of the five kv_v5e4 packs, and contains the optimum only for kv_v3e2_c1 and kv_v3e2_c2.",
+    "verdict": "confirmed",
+    "evidence": "Own code (verify/rederive/claim23.py). One pass in chain order with the rule 'u applies iff x+u or x-u is 0/1; then stay or move' gives reachable-set sizes: v3e2_c0 5, c1 5, c2 5; v4e3_c0 1, c2 4, c3 4, c4 8, c6 15; v4e4_c5 9, c7 9, c10 9; v5e4_c0 1, c3 1, c5 1, c6 1, c8 4. Range 1-15. Singletons: kv_v4e3_c0 and kv_v5e4_c0/c3/c5/c6 (c8 has 4). Closure under repeated passes gives identical sizes. Support with the shipped angles (P>1e-9) is the same except c1 (3), v4e4_c5 (8), v4e4_c10 (7). Optimum (min F_costs) is in the reachable set only for kv_v3e2_c1 (P_opt=0.999999) and kv_v3e2_c2 (P_opt=0.999988); P_opt=0 for the other 14. Sanity asserts passed: C u = 0 for all vectors, seed and all reachable states lie in F_bits, active_sets = supp(u), F_costs equals the runner's colour-use objective. Cross-check against bench10_kv.csv (purify, lam=0): hit_opt_seen is 12/12 for exactly those two packs and 0/12 elsewhere, and best_cost_seen equals the minimum cost in my reachable set for all 16 packs (extra_checks.py). Could not compare directly with the published lam=0 KV channel tables: bench10_channels.pkl is not shipped."
+   },
+   {
+    "claim": "(3a) In bench10_kv.csv the median ARG of arm 'purify' at lam=0 equals |E_ideal - best|/best of the noise-free chain (e.g. 2.000 for kv_v4e3_c0, 6.000 for kv_v5e4_c0).",
+    "verdict": "confirmed",
+    "evidence": "Exact chain ARG vs published median (12 seeds): v3e2_c0 0.04762/0.04762; c1 0.000003/0; c2 0.000013/0; v4e3_c0 2.00000/2.00000; c2 3.85769/3.85714; c3 2.28863/2.28571; c4 0.90911/0.90909; c6 0.30828/0.29977; v4e4_c5 0.31673/0.31579; c7 7.34148/7.34196; c10 0.63906/0.63994; v5e4_c0 6.00000/6.00000; c3 3.33333/3.33333; c5 5.66667/5.66667; c6 2.57895/2.57895; c8 4.25042/4.25000. Largest absolute gap 0.0085 (kv_v4e3_c6, 2.8% relative). The small gaps are sampling effects of the published protocol, not a model mismatch: I re-simulated that protocol on my ideal chain (1024 shots, multinomial reallocation every segment, 1200 runs per pack, claim3_wf.py) and every published median lies inside my simulated 95% band for a median of 12 (e.g. kv_v4e3_c6 band 0.279-0.326; kv_v4e4_c7 band 7.3333-7.3426, published at the 96.6th percentile). Where the median sits slightly below the exact value (c2, c3, v4e4_c5, v5e4_c8) it is because rare high-cost branches (mass 0.0003-0.0017) are usually lost to resampling drift, so the median equals the modal cost exactly."
+   },
+   {
+    "claim": "(3b) The median ARG of arm 'repair' at lam=2 is within about 10% of the ARG of the uniform distribution over F_bits for every pack, and close to arm 'rec_uniform'.",
+    "verdict": "confirmed",
+    "evidence": "Ratio median(repair ARG, lam=2) / uniform-over-F ARG per pack: 1.088, 1.025, 0.912, 1.029, 0.993, 1.029, 1.041, 1.035, 0.984, 1.029, 0.960, 1.026, 1.032, 1.011, 1.019, 0.991 (same pack order as claim 2). Largest deviation 8.8% (kv_v3e2_c0 high, kv_v3e2_c2 low); 14 of 16 packs are within 5%. Ratio to the published rec_uniform median: largest deviation 8.8%, same two packs. All 12/12 repair chains survive in every pack. rec_uniform itself sits within 2.1% of the uniform ARG in every pack. Per-seed values are wider: 20 of 192 individual repair runs deviate from uniform by more than 10% (range -16.0% to +22.5%)."
+   },
+   {
+    "claim": "(3c) Interpretation attached to 3b: 'the repaired register is close to uniform over the feasible set'.",
+    "verdict": "partly",
+    "evidence": "True for mean cost only. The published best_solution_probs column (share of the final register at the optimum) contradicts uniformity for repair at lam=2: mean over 12 seeds vs uniform value 100*#opt/|F|: kv_v3e2_c0 8.7% vs 16.7%; kv_v3e2_c2 32.8% vs 16.7%; kv_v4e3_c6 0.48% vs 1.85%; kv_v4e4_c5 0.62% vs 4.76%; kv_v4e4_c7 0.00% vs 2.38%. rec_uniform matches the uniform value in the same cells (17.2, 17.5, 1.51, 4.39, 2.46). Repair's ARG also differs significantly from the uniform ARG in 4 packs (one-sample t-test, Bonferroni over 16: kv_v3e2_c0, kv_v3e2_c2, kv_v4e3_c4, kv_v4e3_c6; in c0 all 12 seeds are above uniform, in c2 all 12 below), and from rec_uniform in 4 packs (paired Wilcoxon p=0.0005: kv_v3e2_c0, kv_v3e2_c2, kv_v4e3_c4, kv_v4e4_c10). Also, at lam=1 the ratio is still far from 1 in several packs (0.683 for kv_v3e2_c2, 1.15 for kv_v5e4_c6), so 'near uniform' is specific to lam>=2. Could not test the register distribution itself: the CSV holds only summary columns, no per-state histograms. Safer wording: the repaired register's mean cost is within 9% of the uniform-over-F mean cost."
+   },
+   {
+    "claim": "(4) Hard-edge ladder (hard_ladder_bundle.pkl): from the seed colouring with transitions (u,0,1),(u,0,2) in chain order the reachable set has 1, 1, 2 and 4 colourings for v=8,10,12,14, and for v=8 the seed stays isolated even if (u,1,2) moves are added.",
+    "verdict": "confirmed",
+    "evidence": "Own code (verify/rederive/claim4.py). One pass in chain order: 1, 1, 2, 4 colourings; closure under repeated passes: 1, 1, 2, 4. v=8 with (u,1,2) moves added: closure 1, one pass 1; the seed 01201021 has zero proper single-vertex recolourings of any kind, so it is frozen. For comparison, adding (u,1,2) gives closure sizes 9, 4, 100 at v=10, 12, 14. Independent second path: I propagated the exact distribution through the shipped lam=0 channel tables on the 54-90 bit register (colour bits plus edge slack bits, my own encoding); the support has 1, 1, 2, 4 states, equals the rule-based set, and probabilities agree to 4e-16 (v=12: 0.5/0.5; v=14: 0.25 each); no missing table entries were hit. My own enumeration of proper colourings matches the bundle's counts (66, 258, 1026, 4098). The optimum x_star is not reachable in any of the four instances, even with (u,1,2) added. Every reachable colouring has the seed's cost (39, 47, 73, 92 = e_trained), because the only free moves are on vertices 5 and 12, whose weight rows are flat ([1,1,1] and [7,7,7])."
+   }
+  ],
+  "bugs": [
+   {
+    "location": "third_party/SUTURE/suture/experiments/remote/remote_bench10.py:213 (run_chain, multinomial reallocation every segment)",
+    "description": "Not a defect in src/ (I did not import or test trajlib/chanbuild; this task was an independent re-derivation). The published runner redraws the 1024-shot register with rng.multinomial after every segment, even at lam=0. That is unbiased in expectation but adds resampling drift, so per-seed lam=0 results are much noisier than independent shots and rare branches are usually lost.",
+    "severity": "medium (affects how the lam=0 'sampling floor' in PLAN criterion C2 must be defined)",
+    "effect_on_results": "kv_v4e4_c10: per-seed mean-cost sd is 0.58 in the CSV vs 0.125 expected for 1024 independent shots. kv_v4e3_c3: exact chain puts mass 0.0017 on cost 35 (about 21 shots expected over 12 seeds); the CSV shows 3, all in one seed. A trajectory-fidelity floor computed from independent shots would be too tight by a large factor; it should be taken from a re-simulation of this resampling protocol."
+   },
+   {
+    "location": "third_party/SUTURE/suture/packs/hard_ladder_bundle.pkl (all four hardL instances) - experiment-design issue for E4",
+    "description": "On the shipped hard-edge chains every state reachable from the seed has exactly the seed's cost (39, 47, 73, 92), and v=8 and v=10 have a single reachable state. The noise-free chain never changes the objective.",
+    "severity": "medium",
+    "effect_on_results": "Cost-based endpoints (ARG, e_trained) cannot separate a trajectory-preserving decoder from one that pins every shot to the seed; only state-level distances (TV to the 0.5/0.5 or 0.25x4 ideal distribution at v=12/14) carry information, and at v=8/10 the 'trajectory' is the seed itself."
+   },
+   {
+    "location": "third_party/SUTURE/suture/packs/bench10_bundle.pkl paper_kv - experiment-design issue for E3",
+    "description": "5 of 16 KV packs have a one-state reachable set (the seed) and 14 of 16 cannot reach the optimum at all with the shipped chain; only kv_v3e2_c1 and kv_v3e2_c2 reach it (P about 1).",
+    "severity": "medium",
+    "effect_on_results": "On most KV packs 'following the ideal trajectory' means staying at or near the seed with a poor ARG (2.0 to 7.3), and a near-uniform register scores a BETTER ARG than the ideal chain in 9 of 16 packs (e.g. kv_v5e4_c0: uniform 4.23 vs ideal 6.00). ARG therefore rewards losing the trajectory there; optimum-probability criteria (C3) are vacuous on 14 packs."
+   },
+   {
+    "location": "third_party/SUTURE/suture/experiments/remote/remote_bench10.py:256 (rng seed from hash of a tuple containing a str)",
+    "description": "The per-cell RNG seed uses Python's hash() of a tuple that includes the instance name string, which is salted per process unless PYTHONHASHSEED is fixed.",
+    "severity": "low",
+    "effect_on_results": "The published per-seed rows of bench10_kv.csv cannot be reproduced bit-for-bit; only distributions can be compared, which is what I did."
+   },
+   {
+    "location": "third_party/SUTURE/suture/experiments/remote/remote_bench10.py:210-212 (MAX_REGISTER = 256 truncation)",
+    "description": "The register is cut to the 256 most populated distinct states each segment. For the kv_v5e4 packs |F| = 1280.",
+    "severity": "low",
+    "effect_on_results": "For kv_v5e4 a single run's register can never be uniform over F; 'uniform' can hold only for the mean over seeds. I saw no bias in the rec_uniform ARG (within 2.1% of the uniform value), so the numeric part of claim 3b is unaffected."
+   }
+  ],
+  "summary": "All four numeric claims survive an independent re-derivation; one interpretation attached to claim 3 does not fully hold. I wrote my own code under verify/rederive/ and did not import trajlib or modify anything outside that folder.\n\n- **(1) Soft ladder: confirmed.** Exact noise-free expected conflicts are 16.061, 21.363 and 26.763 for the s0 graphs at 72, 96 and 120 qubits, against |E|/3 of 16.000, 21.333 and 26.667. All nine instances at those sizes are within 1.0% of |E|/3.\n- **(2) KV reachable sets: confirmed.** Sizes are 5, 5, 5, 1, 4, 4, 8, 15, 9, 9, 9, 1, 1, 1, 1, 4 in bundle order. The single-state packs are kv_v4e3_c0 and kv_v5e4_c0/c3/c5/c6, and the optimum is reachable only in kv_v3e2_c1 and kv_v3e2_c2. The published lam=0 columns `hit_opt_seen` and `best_cost_seen` agree in all 16 packs.\n- **(3a) Purify at lam=0: confirmed.** The published median matches the exact chain ARG in all 16 packs (2.00000 for kv_v4e3_c0, 6.00000 for kv_v5e4_c0). The largest gap is 0.0085, in kv_v4e3_c6, and every median lies inside the 95% band of my re-simulation of the published resampling protocol.\n- **(3b) Repair at lam=2: confirmed numerically.** The median ARG is within 8.8% of the uniform-over-F ARG in every pack, and within 8.8% of rec_uniform; 14 of 16 packs are within 5%.\n- **(3c) \"Repaired register is close to uniform over the feasible set\": only partly.** Mean cost matches, but the share of the register at the optimum does not: 8.7% vs 16.7% uniform in kv_v3e2_c0, 32.8% vs 16.7% in kv_v3e2_c2, and 0.00% vs 2.38% in kv_v4e4_c7. Repair's ARG also differs significantly from uniform in 4 packs. The supportable statement is about mean cost, not the distribution.\n- **(4) Hard ladder: confirmed.** Reachable sets are 1, 1, 2, 4 colourings for v=8, 10, 12, 14, by one pass and by closure. The v=8 seed has no proper single-vertex recolouring at all, so it stays isolated with (u,1,2) moves added. The shipped lam=0 channel tables give the same supports and probabilities to 4e-16.\n\nThree things I could not check:\n- The KV lam=0 channel tables: `bench10_channels.pkl` is not shipped, so the sin^2(theta) rule on KV is validated only through the lam=0 CSV columns.\n- A lam=0 soft-ladder channel: the lowest shipped is lam=0.5, where the convention holds within 0.019.\n- The actual register distribution under repair: the CSV holds only summary columns.\n\nThree issues matter for the planned experiments; none is a defect in src/, which this task did not exercise:\n- **Sampling floor.** The published runner resamples the register every segment, so the lam=0 floor for criterion C2 must come from that protocol, not from independent shots (per-seed sd 0.58 vs 0.125 in kv_v4e4_c10).\n- **Hard ladder.** Every reachable state has the seed's cost, so cost-based endpoints cannot detect trajectory preservation in E4.\n- **KV suite.** In 9 of 16 packs a uniform register has a better ARG than the ideal chain, so ARG rewards losing the trajectory there."
+ },
+ {
+  "claims": [
+   {
+    "claim": "(i) st_hbma keeps a median on-path fraction >= 0.9 at lam=2 and lam=4 on gcp_p24_s0 (72 qubits, S=64, deterministic retrained chain)",
+    "verdict": "confirmed",
+    "evidence": "My own numpy-only simulator (verify/indep_reimpl/sim.py, no trajlib import). Primary 24 seeds: lam=2 median 1.0000 (mean 0.9688, min 0.25, 1/24 below 1); lam=4 median 1.0000 (mean 0.9876, min 0.7031, 1/24 below 1). An earlier exploratory 24-seed run gave lam=2 24/24 at 1.0 and lam=4 median 1.0, mean 0.949, 2/24 below 0.9 (one at 0.0). Extended 2000 seeds: lam=2 median 1.0, mean 0.9908 +/- 0.0016; lam=4 median 1.0, mean 0.9710 +/- 0.0031. Every 12- and 24-seed batch I formed had median >= 0.9. CAVEAT the median hides: the outcome is all-or-nothing per chain and has a tail. Fraction of chains ending below 1.0: 2.5% at lam=2 (50/2000, 95% CI 1.9-3.3%) and 6.4% at lam=4 (128/2000, CI 5.4-7.6%); below 0.9: 2.1% and 5.5%; exactly 0 (trajectory lost completely): 0.15% and 0.85%. The claim also needs a noise-matched decoder table: with the decoder's table built at 0.5 x lam my simulator gives median 0.281, mean 0.357 at lam=4 (800 seeds; 91% of chains below 0.9) and mean 0.80 at lam=2 (39% below 0.9); with 2 x lam it is 1.0 in 800/800."
+   },
+   {
+    "claim": "(ii) suture_c is at 0 on-path fraction on this instance at lam=2 and lam=4",
+    "verdict": "confirmed",
+    "evidence": "My re-implementation of the coset-uniform repair (weight-2 block keeps one of its two ones uniformly, weight 0 or 3 gets a uniform colour, pool of 64, 64 draws with replacement): on_path_final = 0.0 in 24/24 primary seeds and in 200/200 extended seeds at each of lam=2 and lam=4 (also 0 in 75/75 at lam=0.5, 1, 8, 16). The register leaves the path almost at once: first segment with on-path fraction 0 has median index 4 (max 10) at lam=2 and median 2 (max 3) at lam=4, out of 96. Final register conflicts 16.00 (lam=2) and 16.13 (lam=4), i.e. E/3 = 16 = uniform colouring; proper-colouring fraction 0."
+   },
+   {
+    "claim": "(iii) my numbers agree with results/e2_soft_det_iter3.csv (st_hbma) and results/e2_soft_det_iter2.csv (suture_c) within sampling error",
+    "verdict": "confirmed",
+    "evidence": "st_hbma: CSV has 12/12 seeds at exactly 1.0 for lam=2 and lam=4 (median 1.0); mine median 1.0, and under my measured tail rates 12 seeds are all 1.0 with probability 0.74 (lam=2) and 0.45 (lam=4), so no conflict. Feasible-measurement fraction: CSV 0.2228 / 0.0505, mine 0.2251 / 0.0517, exact analytic value I derived from the tables 0.22494 / 0.05167 (CSV z = -1.4 at both). suture_c: CSV 12/12 at 0, mine 200/200 at 0; final conflicts CSV 16.25 / 16.11 vs mine 16.00 / 16.13 (z = +0.9 / +0.8); f_mean CSV 0.2255 / 0.0515 vs mine 0.2245 / 0.0510. Harder, non-ceiling checks also agree: st_hbma at lam=8 mean 0.906 mine (300 seeds) vs 0.905 CSV; lam=16 mean 0.410 vs 0.401 (bootstrap p = 0.87, 0.97); flat-prior variant vs CSV arm st_bma at lam=4 0.854 vs 0.827. Rate of 'stochastic' hypothesis picks in the first 5 live segments, published traces pooled over 16 instances: 0.0073 (lam=2), 0.0177 (lam=4); mine 0.0097, 0.0157. Separate read-only run of the library itself (verify/indep_reimpl/lib_check.py, saved angles, no second training call): the 24 published st_hbma rows regenerate bit-for-bit (12/12 per lam, salt ''), my decoder tables equal the library's to 1e-16, my ideal path equals the library's, and on 600 fresh seeds the library shows the same tail: 11/600 below 1 at lam=2 (1.8%, 2 at 0) and 45/600 at lam=4 (7.5%, 7 at 0), versus my 2.5% and 6.4%. The published CSV shows the same tail on the sibling 72-qubit instances: gcp_p24_s1 has 0.34 at lam=2 (seed 410) and 0.078, 0.75 at lam=4 (seeds 401, 409)."
+   },
+   {
+    "claim": "Scope: what I could not check",
+    "verdict": "not_checked",
+    "evidence": "The 2-qubit channel tables were taken from results/channels_soft.pkl as given (not rebuilt with qiskit-aer, not compared with the upstream bundle). Only gcp_p24_s0 was simulated; other sizes and instances were only read from the CSV. train_deterministic was called once and treated as a black box: I verified only that all 96 angles are 0 or pi/2 (16 fire) and that my own noise-free chain ends in a proper colouring (0 conflicts). The upstream decode_nearest was not executed; I re-implemented the rule from the spec and read the source to confirm it matches. The paired sign tests of criterion C2, and the purify and suture_g arms, were not tested. src/trajlib.py was edited by someone else at 12:46 during my work (44 lines added, class DemEmpirical); the st_decode logic is unchanged and the bit-for-bit regeneration was done after that edit."
+   }
+  ],
+  "bugs": [
+   {
+    "location": "src/trajlib.py st_decode, lines 625-667 (hbma branch: hypothesis argmax, then plug-in pi and posterior sampling)",
+    "description": "Design weakness, not a coding error. Whenever the 'stochastic' hypothesis H2 wins on a deterministic segment, the plug-in MLE pi (about 0.1) sends about 6 of the 64 shots the wrong way (mean 5.9-6.2 in my runs), and because the decoder pins everything to the seed afterwards nothing can ever bring those shots back; only resampling drift removes them, or fixes them. Every one of the 178 sub-1.0 chains in my 4000 runs had at least one H2 pick; P(final < 1 | no H2 pick) = 0. H2 pick rate per live segment 0.00164 (lam=2) and 0.00327 (lam=4); 11.0% and 19.6% of chains have at least one; a chain with one ends below 1.0 with probability 0.23 / 0.33. The learned prior starts flat, so about 35% of all H2 picks fall in the first 5 live segments. Wrong H0/H1 batch decisions are negligible (1 in 2000 chains x 73 live segments at lam=4).",
+    "severity": "medium",
+    "effect_on_results": "A 2.5% (lam=2) and 6.4% (lam=4) tail of chains that partly or fully lose the trajectory at 72 qubits; 0.15% / 0.85% end at exactly 0. Invisible in the 12-seed CSV for this instance and in any median."
+   },
+   {
+    "location": "results/e2_soft_det_iter3.csv and criterion C2 in notes/PLAN.md (median over 12 seeds)",
+    "description": "The on-path fraction of this decoder on a deterministic chain is nearly binary per chain (the register is 64 identical copies and each segment is one batch-level decision), so a median over 12 seeds is 1.0 for any per-chain failure rate under 50%. The 12/12 = 1.0 result on gcp_p24_s0 has probability about 0.74 x 0.45 = 0.33 of occurring jointly at lam=2 and lam=4 under the true rates.",
+    "severity": "medium",
+    "effect_on_results": "Claim (i) is true as worded but overstates reliability; mean on-path is 0.991 (lam=2) and 0.971 (lam=4), and a per-chain failure rate with a confidence interval is the honest summary."
+   },
+   {
+    "location": "src/trajlib.py Dem (lines 376-404) used with lam_dec != lam; criterion C5 in notes/PLAN.md",
+    "description": "The result depends on the decoder's noise scale not being under-estimated. With the table built at 0.5 x lam, leak-level 'fired-looking' shots exceed what H0 predicts, H2 is picked 3.2 (lam=2) and 11.2 (lam=4) times per chain, and the trajectory collapses. Confirmed with the library read-only (verify/indep_reimpl/lib_mismatch.py, 150 seeds): lam=4 median 0.328, mean 0.382; lam=2 median 0.969, mean 0.744. The newly written results/e5_soft_det_shots_mismatch.csv shows the same (st_hbma@dem0.5, S=64, lam=4: median 0.281).",
+    "severity": "high",
+    "effect_on_results": "Outside the three claims tested, but it means claim (i) holds only for a matched or over-estimated noise scale (2 x lam gave 1.0 in 800/800)."
+   },
+   {
+    "location": "src/trajlib.py Channel (line 367) and Dem (lines 395-396)",
+    "description": "On the deterministic chain the device tables and the decoder's reference tables are literally the same store entries, keys ((0,1), 0.0) and ((0,1), 1.5707963268): every trained angle is exactly 0 or pi/2. The decoder therefore has the exact device channel, zero model mismatch, which is the best case.",
+    "severity": "low",
+    "effect_on_results": "E2 on deterministic chains cannot show any model-mismatch effect; it tests batch majority voting on one bit per segment with a perfect likelihood."
+   },
+   {
+    "location": "src/trajlib.py st_decode docstring (lines 583-591) and comment at line 626",
+    "description": "Spec gaps and ambiguities met while re-implementing. (1) The docstring lists only pin/ml/em/emq/emmap; bma, bmaq, bms and hbma are specified only by inline comments. (2) The comment says the three hypotheses have 'equal prior weight', which is false for hbma. (3) hbma requires state to be a dict; the default state=None would raise at line 640. (4) 'Posterior sampling' is degenerate under H0/H1: the posterior is exactly 0 or 1, so per-shot data are ignored. (5) Under H2 the evidence is integrated over pi but the decoding uses the plug-in MLE, so it is model selection, not model averaging. (6) The hypothesis counts are updated only on segments with at least one live shot, and the current segment's posterior is added after its own prior is used. (7) The readout flip is min(0.01*lam, 0.5), not 0.01*lam (no effect for lam <= 16). None of these changed my numbers: a 2000-point grid for the H2 integral gave results identical to the 200-point grid in 800 seeds.",
+    "severity": "low",
+    "effect_on_results": "None on the published numbers. Leaving readout out of the decoder tables (off-spec) raises the sub-1.0 rate from 3.6% to 4.1% at lam=2 and from 5.9% to 10.1% at lam=4, so that part of the spec matters."
+   }
+  ],
+  "summary": "All three claims survive an independent re-implementation, but claim (i) is true only as a median: 2.5% of chains at lam=2 and 6.4% at lam=4 end off the trajectory, which the published 12 seeds do not show.\n\nI wrote a numpy-only simulator from the spec (no trajlib import; one call to train_deterministic to get the angles) for gcp_p24_s0 at S=64.\n\n| arm | lam | my 24 seeds (median / mean / min) | my large run | CSV (12 seeds) |\n|---|---|---|---|---|\n| st_hbma | 2 | 1.000 / 0.969 / 0.25 | 2000 seeds: median 1.0, mean 0.991, 2.5% below 1 | all 1.0 |\n| st_hbma | 4 | 1.000 / 0.988 / 0.70 | 2000 seeds: median 1.0, mean 0.971, 6.4% below 1 | all 1.0 |\n| suture_c | 2 | 0 / 0 / 0 | 200 seeds: all 0, conflicts 16.00 | all 0, conflicts 16.25 |\n| suture_c | 4 | 0 / 0 / 0 | 200 seeds: all 0, conflicts 16.13 | all 0, conflicts 16.11 |\n\n- **(i) confirmed.** The median is 1.0 at both noise levels in every batch I formed. The tail is real: 0.15% (lam=2) and 0.85% (lam=4) of chains end at exactly 0.\n- **(ii) confirmed.** suture_c is at exactly 0 in every seed and leaves the path within about 3 to 10 of the 96 segments.\n- **(iii) confirmed.** Twelve seeds all at 1.0 has probability 0.74 (lam=2) and 0.45 (lam=4) under my rates. The feasible-measurement fraction matches (CSV 0.2228 / 0.0505, mine 0.2251 / 0.0517, analytic 0.2249 / 0.0517). The non-ceiling cells also match: lam=8 mean 0.906 vs 0.905, lam=16 mean 0.410 vs 0.401.\n\nAs a separate read-only check I ran the library itself: the 24 published st_hbma rows regenerate bit-for-bit, and on 600 fresh seeds it shows the same tail (1.8% at lam=2, 7.5% at lam=4).\n\n**Why chains fail.** Every failing chain had at least one segment where the decoder picked the \"stochastic\" hypothesis on a deterministic transition. That sends about 6 of 64 shots off the path, and seed-pinning means nothing brings them back. About a third of these picks happen in the first 5 live segments, while the learned prior is still flat.\n\n**Beyond the three claims.** With the decoder's table built at half the true noise scale, the on-path median drops to 0.28 at lam=4 (library: 0.33). At twice the noise scale it is 1.0 in all 800 seeds. So claim (i) depends on the noise scale being matched or over-estimated.\n\n**Not checked.** The channel tables were taken from results/channels_soft.pkl as given. Only this one instance was simulated. src/trajlib.py was edited by someone else during my work; the decoder logic is unchanged and the bit-for-bit check was run after that edit.\n\nEverything is in verify/indep_reimpl/ (simulator sim.py, definitive numbers final_numbers.json); nothing outside that folder was modified."
+ },
+ {
+  "claims": [
+   {
+    "claim": "(1) st_decode (all modes) does not read inst.theta, the cost/objective, the optimum, or anything derived from the ideal outcome of the current shot",
+    "verdict": "confirmed",
+    "evidence": "AST scan: st_decode touches only inst.{active, code_a, code_b, codes}; live_mask {code_a, code_b, codes}; mle_pi none. Runtime: for fixed X, Y, rng seed, Z/info/state were bit-identical between (a) reference instance, (b) same instance with uniform(-10,10) random theta, (c) instance whose theta, cost, colors, seed_bits, C, Amat, bvec, feasible raise on any access and whose meta logs reads (keys read: none). 19,008 comparisons passed: 9 modes (pin, ml, em, emq, emmap, bma, bmaq, bms, hbma) x 3 soft instances x lam 1/4/16 x every segment x genuine and junk Y. run_chain-level replay of recorded device output gave identical register trajectories under random theta for all 9 st_* arms. Hidden-path check (48 q, keep, 12 seeds): decoder handed the instance of path P while the device ran path Q ended on Q (st_hbma 0.993 at lam=2, 0.902 at lam=8; st_bma 0.961 / 0.720) and 0.000 on P."
+   },
+   {
+    "claim": "(1) Dem (and the DemEmpirical class added during the audit) is built from the theta=0 / theta=pi/2 reference tables only",
+    "verdict": "confirmed",
+    "evidence": "Dem.__init__ and DemEmpirical.__init__ read only inst.{T, hdi, pat_a}. Tables are array-equal when built from the reference, random-theta and poisoned instances. Dem.stay/fire equal a brute-force readout push of store[(hdi,0.0)] / store[(hdi,pi/2)] to 2.2e-16. Caveat (not a leak): on deterministic chains the device table plus readout is exactly the DEM table of the true class (max difference 0.0 at lam 1 and 8), so the decoder's model is perfectly specified there."
+   },
+   {
+    "claim": "(2) junk_* arms hide the device output from the decoder",
+    "verdict": "confirmed",
+    "evidence": "Instrumented run_chain on gcp_p12_s0 (det chain, lam=2, S=64) for 11 junk arms (st_ml, st_pin, st_em, st_emq, st_bma, st_bmaq, st_bms, st_hbma, suture_c, suture_g, purify_last): decoder input equalled the genuine Y in 0/48 segments (bit agreement 0.499-0.504), and the whole register trajectory was bit-identical when the device output was inverted or zeroed (same RNG consumption). Non-junk arms received the genuine Y in 48/48 segments and their trajectories changed. Same result for junk_st_hbma with DemEmpirical and ro_asym=0.5."
+   },
+   {
+    "claim": "(2) hit_opt_seen, hit_opt_innov, best_seen, n_feasible_meas are computed only from genuine device output",
+    "verdict": "confirmed",
+    "evidence": "For 18 arms the four endpoints recomputed by my own per-shot loop from the captured noisy_step outputs (and the aligned seed rows for innov) matched run_chain exactly. With the device output zeroed, every arm reported hit=False and n_feasible_meas=0. The twin arm makes 0 device calls and reports hit_opt_seen=False, best_seen=nan."
+   },
+   {
+    "claim": "(2) No decoder-constructed bitstring can be counted as measured",
+    "verdict": "partly",
+    "evidence": "No direct path: Z never enters the endpoint code. Indirect path exists: the device re-measures the decoder-prepared register, so a classically constructed optimum is echoed and counted. 24 seeds, S=64, det chains: junk_suture_g (never sees the device) has hit_opt_seen 1.00 on gcp_v8 and 1.00/0.96 on gcp_p12_s0 (lam 1/4); coin (device ignored) has seen 0.83 and innov 0.42-0.46 on gcp_v8; junk_st_bma seen 0.62-0.79, innov 0.21-0.33 on gcp_v8 (0.00-0.04 on 36 q). hit_opt_innov (Y != X on the same shot) does not close this: junk_suture_g innov 1.00 on gcp_v8, 0.08/0.04 on 36 q; a planted optimal seed with theta=0 everywhere and st_hold gives hit_opt_seen 1.00 and hit_opt_innov 0.04/0.79/0.75 at lam 1/4/8, because noise moves one proper colouring to another."
+   },
+   {
+    "claim": "(3) Instance.pat_a/code_a/code_b, chanbuild.live_patterns, Dem.stay/fire and noisy_step agree in pattern and bit order",
+    "verdict": "confirmed",
+    "evidence": "No results/channels_*.pkl exists locally for hard/KV, so the required check is the soft pair; I also built a private store for kv_v3e2_c0 (|A| 4 and 6) under verify/. For every segment: pat_a == live_patterns(hdi)[0], code_a/code_b == code_of, x_A=a iff x+u binary, x_A=abar iff x-u binary (all 2^m inputs). argmax stay[code] == code and argmax fire[code] == complement for lam<=4 (e.g. KV t=4: code_a=22, code_b=41, argmaxes 22/41/41/22). chanbuild at lam=0 equals the analytic channel for all inputs of 6 hdi patterns up to m=6 and 5 angles (worst 1.0e-15). noisy_step histograms vs readout-pushed tables: soft 640 cells, N=2e5, worst z 3.42; KV fresh-seed chi-square over all restrictions p=0.29 (lam 1) and 0.77 (lam 2), max|z| 3.52/3.76 (one earlier sweep had a single z=4.51 in 7168 cells, not reproduced); TV to the correct table 0.003-0.004 vs >=0.072 to the bit-reversed table. Spectators flip at p_ro. Device tables equal the published scale_bundle T matrices (4864 cells, 2.2e-16); chanbuild equals 4 published hard-ladder entries (|A| 6 and 8) to <=3.3e-16."
+   },
+   {
+    "claim": "(4) apply_readout is correct (brute force, m=3)",
+    "verdict": "confirmed",
+    "evidence": "Max |apply_readout - brute force| = 3.3e-16 over m=1..5 and p_ro in {0, 1e-3, 0.01, 0.16, 0.37, 0.5} (300 random distributions for m=3); the 8x8 response matrix matches to 8.7e-19; p_ro=0.5 gives uniform; Monte Carlo of the sampling-side flip rule (2e6 shots) max z = 1.14; p_ro=0 returns an independent copy."
+   },
+   {
+    "claim": "(5) mle_pi returns the exact mixture MLE, including boundary cases",
+    "verdict": "confirmed",
+    "evidence": "600 random cases (n from 1 to 256; generic, two-table mixtures, 12 decades of dynamic range, monotone cases, clamped zeros): the dense grid never beat mle_pi by more than 2.6e-11 in log-likelihood; max |pi_grid - pi_mle| = 4.0e-7; 222 interior, 194 at 0, 184 at 1; mle(l0,l1)+mle(l1,l0)=1 to 1.1e-16. Caveat: a flat likelihood (l0 == l1) returns 0.0, i.e. 'stay'."
+   },
+   {
+    "claim": "(6) the hbma state update uses only data from segments <= t",
+    "verdict": "confirmed",
+    "evidence": "At every segment info['logev'] and the new hyp_counts were reproduced from the previous counts plus that segment's l0/l1 only. Replacing all Y after segment k (k = 0, 5, 17, T-2) with junk left decisions and state up to k unchanged. The state dict is created inside run_chain (identical-seed chains give identical registers), is untouched when no shot is live, and is never touched by other modes. Note: the count update adds the posterior that already contains the prior (self-reinforcing); final counts on a 36-q det chain were [27.8, 7.9, 0.4] for [H0, H1, H2]."
+   },
+   {
+    "claim": "(7) ideal_step / ideal_path / train_dp / coverage_chain implement the live rule x+u or x-u binary",
+    "verdict": "confirmed",
+    "evidence": "All 16 KV packs: live_mask equals the definition on 248,600 (feasible state, segment) pairs; theta=pi/2 moves every live shot to x+u or x-u and stays inside F; theta=0 moves nothing; firing rate 0.5425-0.5461 vs sin^2(0.83)=0.5445; ideal_path equals manual application for a random firing pattern; C u = 0 and cost(F_bits) == F_costs. train_dp on 11 packs: end_cost and reachable count equal an independent BFS, the returned theta's path ends at that cost, and a truncated T=12 chain matches brute force over 4096 patterns. coverage_chain on 11 packs equals an independent x+-u implementation and its reachable set is inside F. Soft, hard and fam loaders pass the same live-rule walk."
+   },
+   {
+    "claim": "(8) the on-path metric is computed on the post-resampling register",
+    "verdict": "confirmed",
+    "evidence": "on_path recomputed from recorded post-redraw snapshots equals tr['on_path'] for st_bma, purify, suture_g, junk_st_bma; the scored snapshot at segment t is exactly the seed register passed to the device at t+1; final equals the last snapshot."
+   },
+   {
+    "claim": "(8) seeds are not shared between arms in a way that favours one arm",
+    "verdict": "confirmed",
+    "evidence": "run_grid seeds each (instance, lam, seed, arm tag, S) with its own crc32, so every arm has an independent stream (no common random numbers; analyze.py's 'paired' tests pair independent draws). 0 crc32 collisions in each 14,976-row e7 grid. Path, training and ideal reference are shared by all arms. Side effect: purify rows are identical in the keep and multinomial CSVs, so those two files are not independent for arms that always redraw."
+   },
+   {
+    "claim": "(8) the reported on-path numbers come from the audited code and are not inflated",
+    "verdict": "partly",
+    "evidence": "Reproduction holds: 208/208 re-run rows are bit-identical to results/e7_soft_det_confirm_{keep,multi}.csv, and an independent re-implementation of the soft-pair chain with ml/em/bma/hbma decoders agrees with trajlib (24 cells worst |z| 1.94; 8 bma/hbma cells with 96 chains per side, pooled z 0.62). Inflation by the statistic: with the default multinomial redraw the on-path share fixates at 0 or 1, so the median hides failed chains. st_bma, 120 q, lam=4: multinomial median 1.000 but mean 0.753 with 16.7% of chains at 0; keep median 0.766, mean 0.762. 72 q, lam=4: median 1.000, mean 0.770. Also, on det chains the DEM is exactly the device channel, and dead chains are scored 0."
+   },
+   {
+    "claim": "Behaviour on hard-edge, KV and family grids; fidelity of the upstream history-free decoders; E1 reproduction of the published scale_gcp.csv",
+    "verdict": "not_checked",
+    "evidence": "No channel stores or result CSVs for hard/KV/fam exist locally. I covered only kv_v3e2_c0 with a private store, 4 published hard-ladder channel entries, and loader sanity for 4 hard and 27 fam instances. decode_nearest, decode_synd, run_hard_ladder.decode and remote_bench10.repair were checked at interface level only. train_greedy_path, coverage_chain on hard, train_dp on the five kv_v5e4 packs, plots.py and pooled.py were not tested."
+   }
+  ],
+  "bugs": [
+   {
+    "location": "src/trajlib.py run_chain, measurement-level endpoint block (hit_opt_seen / best_seen / hit_opt_innov)",
+    "description": "Endpoints use genuine device output, but that output is mostly an echo of the decoder-prepared register. The innovation filter only requires Y != X on the same shot, so a seed that is already optimal and is moved by noise or a firing to another optimal string counts as an innovation.",
+    "severity": "medium",
+    "effect_on_results": "Measured-level optimum claims (PLAN C3, second half) cannot be attributed to the decoder or the device on their own. No-device controls reach them: junk_suture_g hit_opt_seen 1.00 (24 q) and 0.96-1.00 (36 q); coin innov 0.42-0.46 on 24 q; planted optimum with st_hold innov 0.79 at lam=4. Strongest on small or multi-optimum instances such as soft GCP with best_cost=0."
+   },
+   {
+    "location": "src/trajlib.py run_chain default resample='multinomial', with experiments/run_grid.py and experiments/summarize.py aggregating on_path_final by median (PLAN C2)",
+    "description": "The multinomial redraw makes the on-path share drift to fixation at 0 or 1 per chain, so the median over chains reports 1.000 while a sizeable minority of chains are entirely off-path. The mean is the same under both redraw rules.",
+    "severity": "medium",
+    "effect_on_results": "Inflates headline on-path medians. st_bma at 120 q, lam=4: median 1.000 vs mean 0.753 (16.7% of chains at 0); keep protocol median 0.766. At 72 q, lam=4: median 1.000 vs mean 0.770. C2 ('median >= 0.9 for lam <= 4') passes for st_bma only because of this; st_hbma passes under both rules (keep mean 0.970-0.977 at lam=4)."
+   },
+   {
+    "location": "src/trajlib.py mle_pi (g(0.0) <= 0 returns 0.0) and st_decode (np.argmax over [H0, H1, H2])",
+    "description": "Exact ties are resolved toward 'stay': a flat likelihood gives pi=0, and equal evidences pick H0. With an uninformative DEM, em/emq/emmap/bma/bmaq/hbma fired 0.000 of live shots, ml and pin fired about 0.50, and bms fired 1.000.",
+    "severity": "low",
+    "effect_on_results": "None in the current grids: it needs l0 == l1 for every live shot, i.e. p_ro = 0.5 (lam x dem-factor >= 50). In that regime the EM/BMA arms silently become st_hold."
+   },
+   {
+    "location": "src/trajlib.py run_chain final else-branch and hf_decode (fn = dn if arm == 'suture_c' else ds)",
+    "description": "Any arm name that is not a known control or in ST_MODES falls through to the history-free path. On soft, every unknown name, including 'coset' and a mistyped 'st_typo', silently runs decode_synd (suture_g) under that label.",
+    "severity": "low",
+    "effect_on_results": "Latent mislabelling hazard for arms planned in the notes but not implemented (st_inv, st_emq_s, st_scr, st_bicq, st_shrink, twin_q). None of the 15 readable results/*.csv files contains such an arm."
+   },
+   {
+    "location": "src/trajlib.py run_chain (on_path[T - 1]) with coverage_chain",
+    "description": "coverage_chain returns a T=0 instance when the seed is frozen (kv_v4e3_c0: T=0, coverage 1); run_chain with a path then raises IndexError.",
+    "severity": "low",
+    "effect_on_results": "A crash, not a silent error: run_grid --chain cov on KV packs with a frozen seed would abort."
+   },
+   {
+    "location": "src/trajlib.py st_decode, mode 'hbma' (state: dict | None = None)",
+    "description": "With the default state=None, hbma raises AttributeError ('NoneType' has no attribute 'setdefault'). run_chain always passes a dict.",
+    "severity": "low",
+    "effect_on_results": "None for grid results; affects direct callers only."
+   },
+   {
+    "location": "src/trajlib.py st_decode, hbma count update (state['hyp_counts'] += pw)",
+    "description": "The accumulated weight is the posterior that already includes the learned prior, so the prior reinforces itself. When a segment's likelihood is weak the decision falls back on the majority class of earlier segments. Causal and theta-blind, so not a leak.",
+    "severity": "low",
+    "effect_on_results": "On the retrained soft chains 'stay' is the correct action on 28 of 36 live segments (36 q), so part of st_hbma's advantage over st_bma at lam >= 8 (e.g. 1.000 vs 0.500-0.578 median at 120 q, lam=8) reflects a learned stay-prior, not information from the current segment. junk_st_hbma does not expose this, because junk always selects H2 (counts [0.02, 0, 47.98])."
+   },
+   {
+    "location": "src/trajlib.py noisy_step ('unseen restriction -> identity') and restrictions_for",
+    "description": "An input pattern missing from the table gets a gate-noise-free identity channel. Separately, restrictions_for enumerates more patterns than the published hard bundle (24 vs 12 on |A|=8 segments, 12 vs 6 on |A|=6 of hardL_v8), so the hard harness is not the published one.",
+    "severity": "info",
+    "effect_on_results": "No effect on soft (all 4 patterns present). For hard, baselines face real gate noise on patterns the published harness treated as identity, so their numbers need not match the published CSVs. Seed-referenced arms never leave the ideal support and gain nothing from the fallback."
+   },
+   {
+    "location": "src/trajlib.py Dem and Channel on deterministic chains",
+    "description": "With theta in {0, pi/2} the device table and the DEM table of the true class are the same store entry (difference 0.0), with matched readout: the decoder's likelihood model is exact.",
+    "severity": "info",
+    "effect_on_results": "Best-case decoding on the retrained chains. Only the lam-mismatch, ro_asym and DemEmpirical runs relax it."
+   },
+   {
+    "location": "experiments/run_grid.py cell() (outside src, noted for completeness)",
+    "description": "Non-st arms index dems[1.0], which raises KeyError if --dem-factors omits 1. The test '\"st_\" in arm' makes st_hold run once per DEM variant under different tags although it ignores the DEM.",
+    "severity": "low",
+    "effect_on_results": "A crash or duplicated control rows only; no numeric bias."
+   },
+   {
+    "location": "src/trajlib.py Channel.__init__ (tab[code] = p[: 2 ** m] if len(p) == 2 ** m else p)",
+    "description": "The conditional slice is a no-op. A with_anc table of length 2^(m+2) would pass through; noisy_step would mask it correctly, but Dem's apply_readout would fail on reshape.",
+    "severity": "info",
+    "effect_on_results": "None; no with_anc tables are stored."
+   },
+   {
+    "location": "src/trajlib.py run_chain (on_path_final = 0.0 when not survived; on_path_mean = nansum / T) and experiments/analyze.py fillna(0.0)",
+    "description": "Dead chains are scored as on-path 0, so liveness and trajectory are folded into one number for purify.",
+    "severity": "info",
+    "effect_on_results": "Does not inflate st_* arms, but 'beats purify on on-path' at high noise is partly a survival win: purify survival at 120 q is 0.583 at lam=2 and 0 at lam>=4. Where purify does survive it is still off-path (mean 0.311 at lam=0.5 and 0.080 at lam=1, both with survival 1.0)."
+   }
+  ],
+  "summary": "I could not refute the core claims: the seed-referenced decoders and the DEM are theta-blind and objective-blind, junk arms really hide the device, and indexing, readout, the mixture MLE, hbma causality and the live rule are all correct. What I did find are two medium-severity problems of interpretation, not code leaks, plus several low-severity defects.\n\n**What held up**\n- **Theta-blindness (1):** 19,008 bit-identical comparisons across all 9 modes with random or access-poisoned theta, cost and meta. A hidden-path run confirmed the decoder follows the device's path (0.99 at lam=2), not the path of the instance it was handed (0.000).\n- **Junk and endpoints (2):** junk decoders never received the genuine output (0/48 segments), and inverting or zeroing the device left their registers unchanged. All four measured-level endpoints recomputed exactly from captured device output for 18 arms.\n- **Indexing (3):** confirmed on the soft pair, which is the required fallback because no hard/KV channel store exists locally. I also confirmed it on a private |A|=4/6 KV store and against published soft and hard-ladder channel tables (agreement to about 1e-16).\n- **(4) to (7):** apply_readout matches brute force to 3.3e-16; mle_pi matches a dense grid on 600 cases; hbma uses only segments <= t; the live rule matches the x+u / x-u definition on 248,600 KV state-segment pairs; train_dp and coverage_chain match independent implementations.\n- **Reproducibility (8):** 208/208 re-run rows are bit-identical to the e7 CSVs, and an independent re-implementation of the chain agrees with trajlib within sampling error.\n\n**What weakens the results**\n- **Median on-path is inflated under the default multinomial redraw.** The register fixates at 0 or 1 per chain, so the median hides failures. For st_bma at 120 qubits, lam=4, the median is 1.000 but the mean is 0.753, with 16.7% of chains entirely off-path; under keep the median is 0.766. PLAN C2 passes for st_bma only because of this; st_hbma passes under both rules.\n- **Measured-level optimum endpoints are echo-contaminated.** The device mostly re-measures whatever the decoder prepared. Decoders that never see the device still score: junk_suture_g reaches hit_opt_seen 0.96-1.00, and a planted optimum with st_hold reaches hit_opt_innov 0.79 at lam=4. These endpoints need junk, coin and twin_dev shown beside them.\n- **Low-severity defects:**\n  - Exact ties resolve to \"stay\"; this needs p_ro = 0.5 and is not reached in any current grid.\n  - Unknown arm names silently run as suture_g; no current CSV is affected.\n  - T=0 coverage chains crash run_chain.\n  - hbma crashes when called without a state dict.\n  - hbma's prior is self-reinforcing and falls back on the majority \"stay\" class at high noise.\n- **Context, not bugs:** on deterministic chains the DEM is exactly the device channel, and dead chains are scored as on-path 0.\n\n**Limits of this audit**\n- src/trajlib.py changed while I was auditing (sha256 ce4b8188... to cf67b609...). The visible changes are a new DemEmpirical class and an ro_asym branch in noisy_step, but undoing those two did not reproduce the earlier hash, so some other difference exists that I did not locate. st_decode and run_chain re-read as unchanged. Every numbered test was re-run on cf67b609 (hash identical before and after), and the new code passed the same theta-blindness and junk checks.\n- Not checked: any hard/KV/family grid results, line-by-line fidelity of the upstream history-free decoders, E1's reproduction of scale_gcp.csv, train_greedy_path, coverage_chain on hard, and train_dp on the five largest KV packs.\n\nAll scratch code and logs are in verify/code_audit/; run_all.sh re-runs the numbered tests and run_all.log holds the final output. Nothing under src/, experiments/, results/, third_party/ or notes/ was modified."
+ }
+]
